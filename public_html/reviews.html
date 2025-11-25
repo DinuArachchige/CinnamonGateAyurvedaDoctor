@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Cinnamon Gate Ayurvedic Resort</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- CSS Libraries -->
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="lib/owlcarousel/assets/owl.theme.default.min.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+
+<!--    <style>
+        /* horizontal layout inside each testimonial */
+        .testimonial-carousel .testimonial-item .row {
+            flex-wrap: nowrap;
+        }
+
+        .testimonial-carousel .testimonial-item img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border: 3px dashed white;
+        }
+    </style>-->
+</head>
+
+<body>
+    <div class="container-fluid testimonial py-5">
+        <div class="container py-5">
+            <div class="text-center mx-auto mb-5" style="max-width: 800px;">
+                <p class="fs-4 text-uppercase text-primary">Testimonial</p>
+                <h1 class="display-4 mb-4 text-white">What Our Clients Say!</h1>
+            </div>
+
+            <!-- Carousel -->
+            <div class="owl-carousel testimonial-carousel" id="testimonial-carousel">
+                <!-- Fallback static testimonials -->
+<!--                <div class="testimonial-item rounded p-4">
+                    <div class="row">
+                        <div class="col-4 text-center">
+                            <img src="img/testimonial-1.jpg" class="img-fluid rounded-circle mb-3">
+                            <h4 class="mb-2 text-primary">John Doe</h4>
+                            <p class="m-0 text-white">2 days ago</p>
+                        </div>
+                        <div class="col-8 position-relative">
+                            <div class="position-absolute" style="top: 20px; right: 25px;">
+                                <i class="fa fa-quote-right fa-2x text-secondary"></i>
+                            </div>
+                            <div class="testimonial-content">
+                                <div class="d-flex mb-3">
+                                    <i class="fa fa-star text-primary"></i>
+                                    <i class="fa fa-star text-primary"></i>
+                                    <i class="fa fa-star text-primary"></i>
+                                    <i class="fa fa-star text-primary"></i>
+                                    <i class="fa fa-star text-secondary"></i>
+                                </div>
+                                <p class="fs-5 mb-0 text-white">Amazing experience! Highly recommend.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>-->
+                <!-- Add more static items as needed -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Libraries -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD4q9ts-5Nh99hS5NWSCdG9m6w6dtuBRUo&libraries=places"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Initialize carousel first
+            $(".testimonial-carousel").owlCarousel({
+                loop: true,
+                margin: 20,
+                autoplay: true,
+                autoplayTimeout: 5000,
+                autoplayHoverPause: true,
+                nav: true,
+                dots: true,
+                smartSpeed: 800,
+                 navText: [
+        '<i class="fas fa-chevron-left"></i>',
+        '<i class="fas fa-chevron-right"></i>'
+    ],
+                responsive: {
+                    0: { items: 1 },
+                    576: { items: 2 },
+                    768: { items: 2 },
+                    992: { items: 2 },
+                    1200: { items: 2 }
+                }
+            });
+
+            // Google Places API
+            const placeId = "ChIJg1Sngp434ToRWc-u1R_9cIc";
+            const service = new google.maps.places.PlacesService(document.createElement("div"));
+            service.getDetails({ placeId, fields: ["reviews"] }, (place, status) => {
+                if (status !== google.maps.places.PlacesServiceStatus.OK) {
+                    console.error("Google Places API Error:", status);
+                    return;
+                }
+
+                const carousel = $("#testimonial-carousel");
+
+                place.reviews.forEach(r => {
+                    const fullText = r.text.replace(/\n/g, "<br>");
+                    const shortText = fullText.length > 100 ? fullText.substring(0, 100) + "..." : fullText;
+
+                    const item = $(`
+                        <div class="testimonial-item rounded p-4">
+                            <div class="row">
+                                <div class="col-4 text-center">
+                                    <img src="${r.profile_photo_url || 'img/testimonial-1.jpg'}" class="img-fluid rounded-circle mb-3">
+                                    <h4 class="mb-2 text-primary">${r.author_name}</h4>
+                                    <p class="m-0 text-white">${r.relative_time_description}</p>
+                                </div>
+                                <div class="col-8 position-relative">
+                                    <div class="position-absolute" style="top: 20px; right: 25px;">
+                                        <i class="fa fa-quote-right fa-2x text-secondary"></i>
+                                    </div>
+                                    <div class="testimonial-content">
+                                        <div class="d-flex mb-3">${renderStars(r.rating)}</div>
+                                        <p class="fs-5 mb-0 text-white review-text" data-full="${fullText}" data-short="${shortText}">
+                                            ${shortText}
+                                        </p>
+                                        ${fullText.length > 150 ? '<a class="text-primary read-more" style="cursor:pointer;">Read More</a>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+
+                    carousel.trigger('add.owl.carousel', [item]).trigger('refresh.owl.carousel');
+                });
+
+                enableReadMore();
+            });
+
+            function renderStars(count) {
+                let stars = "";
+                for (let i = 1; i <= 5; i++) {
+                    stars += `<i class="fa fa-star ${i <= count ? 'text-primary' : 'text-secondary'}"></i>`;
+                }
+                return stars;
+            }
+
+            function enableReadMore() {
+                $(document).on("click", ".read-more", function () {
+                    const txt = $(this).prev();
+                    if ($(this).text() === "Read More") {
+                        txt.html(txt.data("full"));
+                        $(this).text("Read Less");
+                    } else {
+                        txt.html(txt.data("short"));
+                        $(this).text("Read More");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
