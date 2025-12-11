@@ -1,24 +1,62 @@
 <?php
+header("Content-Type: application/json");
 
-/* @var $_SERVER type */
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require 'PHPMailer/src/PHPMailer.php';
+require 'PHPMailer/src/SMTP.php';
+require 'PHPMailer/src/Exception.php';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $name = htmlspecialchars($_POST['name']);
-    $email = htmlspecialchars($_POST['email']);
-    $mobile = htmlspecialchars($_POST['mobile']);
-    $subject = htmlspecialchars($_POST['subject']);
-    $message = htmlspecialchars($_POST['message']);
+    $name    = htmlspecialchars(trim($_POST['name']));
+    $email   = htmlspecialchars(trim($_POST['email']));
+    $mobile  = htmlspecialchars(trim($_POST['mobile']));
+    $subject = htmlspecialchars(trim($_POST['subject']));
+    $message = htmlspecialchars(trim($_POST['message']));
 
-    // Email destination
-    $to = "dinuarachchige14@gmail.com";
-//    $subject = "New Contact Form Message";
+    if (!$name || !$email || !$mobile || !$subject || !$message) {
+        echo json_encode(["status" => "error", "message" => "All fields are required."]);
+        exit;
+    }
 
-    $body = "Name: $name\nEmail: $email\n\nMobile:\n$mobile\n\nMessage:\n$message";
-    $headers = "From: $email";
+    $mail = new PHPMailer(true);
 
-    if (mail($to, $subject, $body, $headers)) {
-        echo "Your message has been sent successfully!";
-    } else {
-        echo "Failed to send message. Please try again.";
+    try {
+        // SMTP Configuration
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com';   
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 'dinuarachchige14@gmail.com';  // CHANGE
+        $mail->Password   = 'evwnyxfqeymweuly';    // CHANGE (Google App Password)
+        $mail->SMTPSecure = 'tls';
+        $mail->Port       = 587;
+
+        // Senders
+        $mail->setFrom($email, $name);
+        $mail->addAddress("dinuarachchige14@gmail.com");  // Your receiving email
+
+        // Email content
+        $mail->isHTML(true);
+        $mail->Subject = "New Contact Form: " . $subject;
+
+        $mail->Body = "
+            <h2>New Contact Form Message</h2>
+            <p><strong>Name:</strong> $name</p>
+            <p><strong>Email:</strong> $email</p>
+            <p><strong>Phone:</strong> $mobile</p>
+            <p><strong>Subject:</strong> $subject</p>
+            <p><strong>Message:</strong><br>$message</p>
+        ";
+
+        $mail->send();
+
+        echo json_encode(["status" => "success"]);
+
+    } catch (Exception $e) {
+        echo json_encode(["status" => "error", "message" => "Email could not be sent."]);
     }
 }
+?>
+

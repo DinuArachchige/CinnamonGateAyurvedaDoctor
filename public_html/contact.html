@@ -145,13 +145,15 @@
                     <div class="col-lg-6">
                         <div class="text-center">
                             <h1 class="display-3 text-white mb-4">Contact Us</h1>
-                            <p class="text-white fs-4">The contact form is currently inactive. Get a functional and working contact form with Ajax & PHP in a few minutes. Just copy and paste the files, add a little code and you're done. <a class="text-secondary" href="https://htmlcodex.com/contact-form">Download Now</a>.</p>
+                            <p class="text-white fs-4">At Cinnamon Gate Ayurveda Resort, every guest is treated with warmth, respect, and personalized care.Our resort invites you to relax, rejuvenate, and rediscover wellness through the power of authentic Ayurveda. <a class="text-secondary" href="#">We are here to assist you with reservations, treatment inquiries, and travel arrangements.</a>.🌿🌿🌿</p>
                         </div>
                     </div>
                     <div class="col-lg-6">
                         <div class="contact-form rounded p-5">
-                            <form action="send_message.php" method="POST">
+                            <!--<form action="send_message.php" method="POST">-->
+                                <form id="contactForm">
                                 <h1 class="display-6 mb-4">Do You have Any Questions?</h1>
+                                <div id="formAlert"></div>
                                 <div class="row gx-4 gy-3">
                                     <div class="col-xl-6">
                                         <input name="name" type="text" class="form-control bg-white border-0 py-3 px-4" placeholder="Your Full Name">
@@ -163,7 +165,7 @@
                                         <input name="mobile" type="text" class="form-control bg-white border-0 py-3 px-4" placeholder="Your Phone">
                                     </div>
                                     <div class="col-xl-6">
-                                        <input name="subject" type="text" class="form-control bg-white border-0 py-3 px-4" placeholder="Subject">
+                                        <input name="subject" type="date" class="form-control bg-white border-0 py-3 px-4" placeholder="Subject">
                                     </div>
                                     <div class="col-12">
                                         <textarea name="message" class="form-control bg-white border-0 py-3 px-4" rows="4" cols="10" placeholder="Your Message"></textarea>
@@ -333,6 +335,33 @@
 
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
+    
+    <script>
+document.getElementById("contactForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    fetch("send_message.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            window.location.href = "thank_you.html"; // Redirect
+        } else {
+            document.getElementById("formAlert").innerHTML =
+                `<div class="alert alert-danger">${data.message}</div>`;
+        }
+    })
+    .catch(() => {
+        document.getElementById("formAlert").innerHTML =
+            `<div class="alert alert-danger">An error occurred. Try again!</div>`;
+    
+    });
+});
+</script>
     </body>
 
 </html>
